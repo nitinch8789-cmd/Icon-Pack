@@ -339,7 +339,7 @@ class MainActivity : Activity() {
         val shortcut = ShortcutInfo.Builder(this, "iconstudio_" + app.packageName.replace('.', '_') + "_" + style.id)
             .setShortLabel(app.label.take(10))
             .setLongLabel(app.label)
-            .setIcon(Icon.createWithBitmap(makeStyledIcon(app.icon, colors[selectedColor], style.mode)))
+            .setIcon(Icon.createWithBitmap(makeStyledIcon(app.label, colors[selectedColor], style.mode)))
             .setIntent(launch)
             .build()
         val manager = getSystemService(ShortcutManager::class.java)
