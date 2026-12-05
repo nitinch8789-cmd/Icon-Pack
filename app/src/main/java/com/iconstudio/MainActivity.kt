@@ -377,6 +377,25 @@ class MainActivity : Activity() {
         fun arc(l:Float,t:Float,r:Float,b:Float,start:Float,sweep:Float){c.drawArc(RectF(l,t,r,b),start,sweep,false,p)}
         val n=appLabel.lowercase()
         when {
+            listOf("amazon").any { n.contains(it) } -> {
+                // Amazon shopping bag with the recognizable lowercase a and smile-arrow.
+                p.style = Paint.Style.FILL
+                p.color = 0xEEFFFFFF.toInt()
+                val bag = Path().apply {
+                    moveTo(49f,77f); lineTo(143f,77f); lineTo(134f,145f)
+                    quadTo(132f,155f,121f,155f); lineTo(71f,155f)
+                    quadTo(60f,155f,58f,145f); close()
+                }
+                c.drawPath(bag,p)
+                p.style = Paint.Style.STROKE; p.strokeWidth=8f; p.color=Color.WHITE
+                arc(66f,35f,126f,100f,180f,180f)
+                p.style=Paint.Style.FILL; p.color=colors[1]
+                p.textSize=64f; p.typeface=Typeface.create("sans-serif",Typeface.BOLD)
+                c.drawText("a",72f,132f,p)
+                p.style=Paint.Style.STROKE; p.strokeWidth=7f; p.color=0xFFFFA41C.toInt()
+                val smile=Path().apply { moveTo(55f,158f); quadTo(100f,180f,146f,154f); lineTo(135f,151f); moveTo(146f,154f); lineTo(143f,166f) }
+                c.drawPath(smile,p)
+            }
             listOf("camera","cam").any{n.contains(it)} -> { circle(96f,96f,49f,false);circle(96f,96f,22f);rounded(48f,53f,144f,139f,18f);rounded(67f,42f,91f,56f,5f,true) }
             listOf("photo","gallery","image","google photos").any{n.contains(it)} -> { circle(96f,96f,39f,false);line(96f,57f,96f,135f);line(57f,96f,135f,96f);circle(96f,96f,12f) }
             listOf("music","spotify","youtube music","audio").any{n.contains(it)} -> { circle(96f,96f,47f);p.color=colors[1];circle(96f,96f,37f);p.color=Color.WHITE;line(85f,70f,85f,120f,127f,109f,127f,59f) }
