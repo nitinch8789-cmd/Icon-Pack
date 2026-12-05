@@ -462,6 +462,37 @@ class MainActivity : Activity() {
                 setMargins(dp(4), dp(4), dp(4), dp(4))
             })
         }
+        // Always expose the full imported Papirus library, not only mapped app icons.
+        val papirusFiles = papirusDir.listFiles()
+            ?.filter { it.isFile && it.name.endsWith(".png", true) }
+            ?.sortedBy { it.name.lowercase() }
+            .orEmpty()
+        if (papirusFiles.isNotEmpty()) {
+            content.addView(text("PAPIRUS ICON LIBRARY • ${papirusFiles.size} icons", 13f, Color.rgb(169, 193, 255), true)
+                .apply { setPadding(dp(4), dp(18), 0, dp(8)) })
+            val papirusGrid = GridLayout(this).apply { columnCount = 2 }
+            papirusFiles.forEach { file ->
+                val tile = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    setPadding(dp(8), dp(10), dp(8), dp(10))
+                    background = rounded(panel, 16)
+                    setOnClickListener { createPapirusShortcut(app, file) }
+                }
+                tile.addView(ImageView(this).apply {
+                    setImageBitmap(android.graphics.BitmapFactory.decodeFile(file.absolutePath))
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                }, LinearLayout.LayoutParams(dp(68), dp(68)))
+                tile.addView(text(file.name.removeSuffix(".png").take(20), 10f, Color.WHITE, true)
+                    .apply { gravity = Gravity.CENTER; setPadding(0, dp(7), 0, 0); maxLines = 1 })
+                papirusGrid.addView(tile, GridLayout.LayoutParams().apply {
+                    width = 0; height = -2
+                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                    setMargins(dp(4), dp(4), dp(4), dp(4))
+                })
+            }
+            content.addView(papirusGrid)
+        }
         android.app.AlertDialog.Builder(this)
             .setView(ScrollView(this).apply { addView(content) })
             .setNegativeButton("Cancel", null)
