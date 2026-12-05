@@ -424,6 +424,7 @@ class MainActivity : Activity() {
                         p.style=Paint.Style.FILL;val q=Path().apply{moveTo(96f,160f);cubicTo(78f,132f,48f,99f,48f,76f);cubicTo(48f,12f,144f,12f,144f,76f);cubicTo(144f,100f,114f,133f,96f,160f)};c.drawPath(q,p);p.color=colors[1];circle(96f,75f,30f);p.color=Color.WHITE;p.textSize=43f;p.typeface=Typeface.DEFAULT_BOLD;c.drawText("a",79f,91f,p)
                 }
             }
+            }
             listOf("camera","cam").any{n.contains(it)} -> { circle(96f,96f,49f,false);circle(96f,96f,22f);rounded(48f,53f,144f,139f,18f);rounded(67f,42f,91f,56f,5f,true) }
             listOf("photo","gallery","image","google photos").any{n.contains(it)} -> { circle(96f,96f,39f,false);line(96f,57f,96f,135f);line(57f,96f,135f,96f);circle(96f,96f,12f) }
             listOf("music","spotify","youtube music","audio").any{n.contains(it)} -> { circle(96f,96f,47f);p.color=colors[1];circle(96f,96f,37f);p.color=Color.WHITE;line(85f,70f,85f,120f,127f,109f,127f,59f) }
