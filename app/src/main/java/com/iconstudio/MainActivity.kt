@@ -279,14 +279,22 @@ class MainActivity : Activity() {
 
     private data class IconStyle(val id: String, val title: String, val subtitle: String, val mode: Int)
     private val iconStyles = listOf(
-        IconStyle("neon", "NEON GLOW", "Electric edge", 0),
-        IconStyle("glass", "LIQUID GLASS", "Frosted shine", 1),
-        IconStyle("amoled", "AMOLED BLACK", "Deep black", 2),
-        IconStyle("pastel", "SOFT PASTEL", "Gentle colors", 3),
-        IconStyle("3d", "3D DEPTH", "Layered tile", 4),
-        IconStyle("minimal", "MINIMAL", "Clean and simple", 5),
-        IconStyle("duo", "DUOTONE", "Bold contrast", 6),
-        IconStyle("aurora", "AURORA", "Color flow", 7)
+        IconStyle("aurora","AURORA GLASS","Prism glow",0),
+        IconStyle("mint","MINT GLASS","Fresh aqua",1),
+        IconStyle("sunset","SUNSET GLASS","Warm coral",2),
+        IconStyle("ocean","OCEAN GLASS","Blue prism",3),
+        IconStyle("pastel","PINK PASTEL","Soft rose",4),
+        IconStyle("coral","CORAL GLOW","Bright coral",5),
+        IconStyle("emerald","EMERALD","Mint shine",6),
+        IconStyle("violet","VIOLET","Purple haze",7),
+        IconStyle("sunshine","SUNSHINE","Golden glow",8),
+        IconStyle("ruby","RUBY","Red crystal",9),
+        IconStyle("orchid","ORCHID","Pink violet",10),
+        IconStyle("ice","ICE BLUE","Cool glass",11),
+        IconStyle("amber","AMBER","Golden glass",12),
+        IconStyle("prism","PRISM","Color fusion",13),
+        IconStyle("aqua","AQUA","Ocean shine",14),
+        IconStyle("neon","NEON MUSIC","Vivid glow",15)
     )
 
     private fun showIconGallery(app: AppItem) {
@@ -295,8 +303,8 @@ class MainActivity : Activity() {
             setPadding(dp(16), dp(14), dp(16), dp(14))
             setBackgroundColor(bg)
         }
-        content.addView(text("Choose your icon style", 20f, Color.WHITE, true))
-        content.addView(text("${app.label} • 8 designs", 12f, muted).apply { setPadding(0, dp(5), 0, dp(12)) })
+        content.addView(text("Choose an icon design", 20f, Color.WHITE, true))
+        content.addView(text("${app.label} • 16 designs", 12f, muted).apply { setPadding(0, dp(5), 0, dp(12)) })
         val grid = GridLayout(this).apply { columnCount = 2 }
         iconStyles.forEach { style ->
             val tile = LinearLayout(this).apply {
