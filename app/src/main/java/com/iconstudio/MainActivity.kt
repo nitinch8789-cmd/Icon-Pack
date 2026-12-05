@@ -243,13 +243,14 @@ class MainActivity : Activity() {
         try {
             val source = android.graphics.BitmapFactory.decodeFile(file.absolutePath)
                 ?: throw IllegalStateException("Icon image could not be decoded")
-            // Give the launcher a square, high-resolution bitmap so it uses the
-            // selected pack artwork instead of falling back to the app's icon.
-            val side = 192
+            // Keep generous transparent padding so launchers' adaptive-icon
+            // masks do not crop or visually over-zoom the selected artwork.
+            val side = 256
             val scaled = android.graphics.Bitmap.createBitmap(side, side, android.graphics.Bitmap.Config.ARGB_8888)
             val canvas = android.graphics.Canvas(scaled)
             val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG)
-            val scale = minOf(side.toFloat() / source.width, side.toFloat() / source.height)
+            val safeArea = side * 0.66f
+            val scale = minOf(safeArea / source.width, safeArea / source.height)
             val width = (source.width * scale).toInt()
             val height = (source.height * scale).toInt()
             val left = (side - width) / 2f
