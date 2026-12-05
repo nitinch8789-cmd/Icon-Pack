@@ -248,7 +248,7 @@ class MainActivity : Activity() {
             val make = TextView(this).apply {
                 text = "Create"; textSize = 11f; typeface = Typeface.DEFAULT_BOLD
                 gravity = Gravity.CENTER; setTextColor(Color.WHITE); background = rounded(Color.rgb(57, 105, 203), 11)
-                setPadding(dp(11), dp(9), dp(11), dp(9)); setOnClickListener { createShortcut(app) }
+                setPadding(dp(11), dp(9), dp(11), dp(9)); setOnClickListener { showIconGallery(app) }
             }
             row.addView(make)
             list.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(7) })
@@ -269,12 +269,61 @@ class MainActivity : Activity() {
         Toast.makeText(this, "Shortcut requests sent. Approve each system prompt.", Toast.LENGTH_LONG).show()
     }
 
-    private fun createShortcut(app: AppItem) {
+    private data class IconStyle(val id: String, val title: String, val subtitle: String, val mode: Int)
+    private val iconStyles = listOf(
+        IconStyle("neon", "NEON GLOW", "Electric edge", 0),
+        IconStyle("glass", "LIQUID GLASS", "Frosted shine", 1),
+        IconStyle("amoled", "AMOLED BLACK", "Deep black", 2),
+        IconStyle("pastel", "SOFT PASTEL", "Gentle colors", 3),
+        IconStyle("3d", "3D DEPTH", "Layered tile", 4),
+        IconStyle("minimal", "MINIMAL", "Clean and simple", 5),
+        IconStyle("duo", "DUOTONE", "Bold contrast", 6),
+        IconStyle("aurora", "AURORA", "Color flow", 7)
+    )
+
+    private fun showIconGallery(app: AppItem) {
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            setBackgroundColor(bg)
+        }
+        content.addView(text("Choose your icon style", 20f, Color.WHITE, true))
+        content.addView(text("${app.label} • 8 designs", 12f, muted).apply { setPadding(0, dp(5), 0, dp(12)) })
+        val grid = GridLayout(this).apply { columnCount = 2 }
+        iconStyles.forEach { style ->
+            val tile = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(8), dp(12), dp(8), dp(12))
+                background = rounded(panel, 16)
+                setOnClickListener { createShortcut(app, style) }
+            }
+            tile.addView(ImageView(this).apply {
+                setImageBitmap(makeStyledIcon(app.icon, colors[selectedColor], style.mode))
+                scaleType = ImageView.ScaleType.FIT_CENTER
+            }, LinearLayout.LayoutParams(dp(76), dp(76)))
+            tile.addView(text(style.title, 11f, Color.WHITE, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(2)) })
+            tile.addView(text(style.subtitle, 10f, muted).apply { gravity = Gravity.CENTER })
+            grid.addView(tile, GridLayout.LayoutParams().apply {
+                width = 0
+                height = -2
+                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                setMargins(dp(4), dp(4), dp(4), dp(4))
+            })
+        }
+        content.addView(grid)
+        android.app.AlertDialog.Builder(this)
+            .setView(ScrollView(this).apply { addView(content) })
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun createShortcut(app: AppItem, style: IconStyle) {
         val launch = packageManager.getLaunchIntentForPackage(app.packageName) ?: return
-        val shortcut = ShortcutInfo.Builder(this, "iconstudio_" + app.packageName.replace('.', '_') + "_" + selectedColor)
+        val shortcut = ShortcutInfo.Builder(this, "iconstudio_" + app.packageName.replace('.', '_') + "_" + style.id)
             .setShortLabel(app.label.take(10))
             .setLongLabel(app.label)
-            .setIcon(Icon.createWithBitmap(makePremiumIcon(app.icon, colors[selectedColor])))
+            .setIcon(Icon.createWithBitmap(makeStyledIcon(app.icon, colors[selectedColor], style.mode)))
             .setIntent(launch)
             .build()
         val manager = getSystemService(ShortcutManager::class.java)
@@ -284,29 +333,58 @@ class MainActivity : Activity() {
         } else Toast.makeText(this, "Your launcher does not allow pinned shortcuts", Toast.LENGTH_LONG).show()
     }
 
-    private fun makePremiumIcon(appIcon: android.graphics.drawable.Drawable, base: Int): Bitmap {
-        val size = 192
-        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    private fun makeStyledIcon(appIcon: android.graphics.drawable.Drawable, base: Int, mode: Int): Bitmap {
+        val bmp = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         val rect = RectF(7f, 7f, 185f, 185f)
-        val path = Path().apply { addRoundRect(rect, 48f, 48f, Path.Direction.CW) }
-        val darker = Color.rgb((Color.red(base) * 0.55f).toInt(), (Color.green(base) * 0.55f).toInt(), (Color.blue(base) * 0.55f).toInt())
-        val lighter = Color.rgb(minOf(255, Color.red(base) + 48), minOf(255, Color.green(base) + 48), minOf(255, Color.blue(base) + 48))
-        p.shader = LinearGradient(12f, 8f, 180f, 184f, intArrayOf(lighter, base, darker), null, Shader.TileMode.CLAMP)
+        val radius = if (mode == 5) 34f else 48f
+        val path = Path().apply { addRoundRect(rect, radius, radius, Path.Direction.CW) }
+        val dark = Color.rgb((Color.red(base) * 0.48f).toInt(), (Color.green(base) * 0.48f).toInt(), (Color.blue(base) * 0.48f).toInt())
+        val light = Color.rgb(minOf(255, Color.red(base) + 55), minOf(255, Color.green(base) + 55), minOf(255, Color.blue(base) + 55))
+        val palette = when (mode) {
+            0 -> intArrayOf(Color.rgb(8, 12, 30), Color.rgb(34, 22, 65))
+            1 -> intArrayOf(0xFFB9D9E8.toInt(), 0xFF5D7E9B.toInt())
+            2 -> intArrayOf(Color.BLACK, Color.rgb(24, 27, 38))
+            3 -> intArrayOf(0xFFFFD9E8.toInt(), 0xFFC9D9FF.toInt())
+            4 -> intArrayOf(light, dark)
+            5 -> intArrayOf(0xFFF2F4F8.toInt(), 0xFFD7DDE8.toInt())
+            6 -> intArrayOf(Color.WHITE, base)
+            else -> intArrayOf(Color.rgb(36, 220, 200), Color.rgb(105, 74, 220), Color.rgb(232, 91, 164))
+        }
+        p.shader = LinearGradient(12f, 8f, 180f, 184f, palette, null, Shader.TileMode.CLAMP)
         canvas.drawPath(path, p)
         p.shader = null
-        p.color = 0x35FFFFFF
-        canvas.drawRoundRect(RectF(16f, 15f, 176f, 83f), 38f, 38f, p)
-        p.color = 0x55FFFFFF; p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f
-        canvas.drawRoundRect(RectF(9f, 9f, 183f, 183f), 46f, 46f, p)
-        p.style = Paint.Style.FILL
-        val iconBounds = RectF(43f, 43f, 149f, 149f)
-        appIcon.setBounds(iconBounds.left.toInt(), iconBounds.top.toInt(), iconBounds.right.toInt(), iconBounds.bottom.toInt())
+        when (mode) {
+            0 -> {
+                p.style = Paint.Style.STROKE; p.strokeWidth = 5f; p.color = Color.WHITE
+                canvas.drawRoundRect(RectF(12f, 12f, 180f, 180f), 46f, 46f, p)
+                p.color = base; p.strokeWidth = 2.5f
+                canvas.drawRoundRect(RectF(18f, 18f, 174f, 174f), 40f, 40f, p)
+                p.style = Paint.Style.FILL
+            }
+            1, 4, 7 -> {
+                p.color = 0x55FFFFFF
+                canvas.drawRoundRect(RectF(14f, 12f, 178f, 82f), 40f, 40f, p)
+                p.color = 0x55FFFFFF
+                canvas.drawCircle(150f, 145f, 38f, p)
+            }
+            2 -> { p.color = base; canvas.drawCircle(96f, 96f, 69f, p) }
+            3, 5 -> { p.color = 0xCCFFFFFF.toInt(); canvas.drawCircle(96f, 96f, 67f, p) }
+            6 -> { p.color = dark; canvas.drawCircle(96f, 96f, 70f, p) }
+        }
+        val bounds = RectF(43f, 43f, 149f, 149f)
+        appIcon.setBounds(43, 43, 149, 149)
         canvas.save()
-        canvas.clipPath(Path().apply { addRoundRect(iconBounds, 27f, 27f, Path.Direction.CW) })
+        canvas.clipPath(Path().apply { addRoundRect(bounds, 27f, 27f, Path.Direction.CW) })
         appIcon.draw(canvas)
         canvas.restore()
+        if (mode == 0 || mode == 1 || mode == 4 || mode == 7) {
+            p.style = Paint.Style.STROKE; p.strokeWidth = 2.5f; p.color = 0xAAFFFFFF.toInt()
+            canvas.drawRoundRect(RectF(9f, 9f, 183f, 183f), 47f, 47f, p)
+            p.style = Paint.Style.FILL
+        }
         return bmp
     }
+
 }
