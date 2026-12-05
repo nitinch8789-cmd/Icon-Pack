@@ -315,7 +315,7 @@ class MainActivity : Activity() {
                 setOnClickListener { createShortcut(app, style) }
             }
             tile.addView(ImageView(this).apply {
-                setImageBitmap(makeRealAppIcon(app, colors[selectedColor], style.mode))
+                setImageBitmap(makeStyledIcon(app.label, colors[selectedColor], style.mode))
                 scaleType = ImageView.ScaleType.FIT_CENTER
             }, LinearLayout.LayoutParams(dp(76), dp(76)))
             tile.addView(text(style.title, 11f, Color.WHITE, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(2)) })
