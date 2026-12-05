@@ -22,6 +22,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import android.text.Editable
+import android.net.Uri
+import android.util.Xml
+import org.xmlpull.v1.XmlPullParser
+import java.io.File
+import java.util.zip.ZipInputStream
 import android.text.TextWatcher
 
 class MainActivity : Activity() {
@@ -38,6 +43,9 @@ class MainActivity : Activity() {
     private lateinit var selectAll: TextView
     private val selectedApps = linkedMapOf<String, AppItem>()
     private val allApps = mutableListOf<AppItem>()
+    private val papirusDir by lazy { File(filesDir, "papirus").apply { mkdirs() } }
+    private val papirusMappings = mutableMapOf<String, String>()
+    private val REQUEST_IMPORT_PAPIRUS = 7401
 
     private val bg = Color.rgb(13, 16, 29)
     private val panel = Color.rgb(25, 30, 49)
@@ -49,6 +57,10 @@ class MainActivity : Activity() {
         window.navigationBarColor = bg
         window.decorView.systemUiVisibility = 0
         buildScreen()
+        getSharedPreferences("papirus", MODE_PRIVATE).getStringSet("mappings", emptySet())?.forEach { item ->
+            val parts = item.split("=", limit = 2)
+            if (parts.size == 2) papirusMappings[parts[0]] = parts[1]
+        }
         loadApps()
     }
 
@@ -149,6 +161,14 @@ class MainActivity : Activity() {
             background = rounded(panel, 14)
         }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(50)).apply { bottomMargin = dp(8) })
+        val importPack = TextView(this).apply {
+            text = "＋  IMPORT PAPIRUS ICON PACK (ZIP)"
+            textSize = 12f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER
+            setTextColor(Color.WHITE); background = rounded(Color.rgb(46, 91, 157), 12)
+            setPadding(dp(10), dp(12), dp(10), dp(12))
+            setOnClickListener { choosePapirusPack() }
+        }
+        root.addView(importPack, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { renderApps() }
@@ -191,6 +211,99 @@ class MainActivity : Activity() {
         })
         root.addView(footer)
         setContentView(root)
+    }
+
+
+    private fun choosePapirusPack() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/zip"
+        }
+        try { startActivityForResult(intent, REQUEST_IMPORT_PAPIRUS) }
+        catch (_: Exception) {
+            val fallback = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE); type = "*/*"
+            }
+            startActivityForResult(fallback, REQUEST_IMPORT_PAPIRUS)
+        }
+    }
+
+    @Deprecated("Use the document picker result for importing an icon pack")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_IMPORT_PAPIRUS || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        Thread {
+            try {
+                importPapirusZip(uri)
+                runOnUiThread {
+                    renderApps()
+                    Toast.makeText(this, "Papirus pack imported: ${papirusMappings.size} app mappings", Toast.LENGTH_LONG).show()
+                }
+            } catch (e: Exception) {
+                runOnUiThread { Toast.makeText(this, "Import failed: ${e.message ?: "Invalid ZIP"}", Toast.LENGTH_LONG).show() }
+            }
+        }.start()
+    }
+
+    private fun importPapirusZip(uri: Uri) {
+        papirusDir.mkdirs()
+        val imported = mutableMapOf<String, String>()
+        contentResolver.openInputStream(uri).use { input ->
+            requireNotNull(input) { "Cannot open selected file" }
+            ZipInputStream(input).use { zip ->
+                var entry = zip.nextEntry
+                while (entry != null) {
+                    if (!entry.isDirectory) {
+                        val base = entry.name.substringAfterLast('/').substringAfterLast('\\')
+                        if (base.equals("appfilter.xml", true)) {
+                            val xml = android.util.Xml.newPullParser()
+                            xml.setInput(zip, "UTF-8")
+                            var event = xml.eventType
+                            while (event != XmlPullParser.END_DOCUMENT) {
+                                if (event == XmlPullParser.START_TAG && xml.name.equals("item", true)) {
+                                    val component = xml.getAttributeValue(null, "component")
+                                    val drawable = xml.getAttributeValue(null, "drawable")
+                                    if (!component.isNullOrBlank() && !drawable.isNullOrBlank()) {
+                                        val packageName = Regex("ComponentInfo\\{([^/]+)/").find(component)?.groupValues?.get(1)
+                                        if (!packageName.isNullOrBlank()) imported[packageName] = drawable
+                                    }
+                                }
+                                event = xml.next()
+                            }
+                        } else if (base.endsWith(".png", true) && base.matches(Regex("[A-Za-z0-9_.-]+\\.png", RegexOption.IGNORE_CASE))) {
+                            val out = File(papirusDir, base)
+                            out.outputStream().use { output -> zip.copyTo(output) }
+                        }
+                    }
+                    zip.closeEntry()
+                    entry = zip.nextEntry
+                }
+            }
+        }
+        papirusMappings.clear()
+        papirusMappings.putAll(imported)
+        getSharedPreferences("papirus", MODE_PRIVATE).edit().clear()
+            .putStringSet("mappings", imported.map { "${it.key}=${it.value}" }.toSet()).apply()
+    }
+
+    private fun createPapirusShortcut(app: AppItem, file: File) {
+        try {
+            val bitmap = android.graphics.BitmapFactory.decodeFile(file.absolutePath)
+                ?: throw IllegalStateException("Icon image could not be decoded")
+            val launch = packageManager.getLaunchIntentForPackage(app.packageName)
+                ?: throw IllegalStateException("App launch activity not found")
+            val shortcut = ShortcutInfo.Builder(this, "papirus_" + app.packageName.replace('.', '_'))
+                .setShortLabel(app.label.take(10)).setLongLabel(app.label)
+                .setIcon(Icon.createWithBitmap(bitmap)).setIntent(launch).build()
+            val manager = getSystemService(ShortcutManager::class.java)
+            if (manager.isRequestPinShortcutSupported) {
+                manager.requestPinShortcut(shortcut, null)
+                Toast.makeText(this, "Approve the Papirus shortcut on your home screen", Toast.LENGTH_LONG).show()
+            } else Toast.makeText(this, "Your launcher does not allow pinned shortcuts", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Could not create icon: ${e.message}", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun loadApps() {
@@ -304,7 +417,10 @@ class MainActivity : Activity() {
             setBackgroundColor(bg)
         }
         content.addView(text("Choose an icon design", 20f, Color.WHITE, true))
-        content.addView(text("${app.label} • 16 designs", 12f, muted).apply { setPadding(0, dp(5), 0, dp(12)) })
+        val papirusName = papirusMappings[app.packageName]
+        val papirusFile = papirusName?.let { File(papirusDir, "$it.png") }
+        val hasPapirus = papirusFile?.isFile == true
+        content.addView(text("${app.label} • 16 designs" + if (hasPapirus) " + PAPIRUS" else "", 12f, muted).apply { setPadding(0, dp(5), 0, dp(12)) })
         val grid = GridLayout(this).apply { columnCount = 2 }
         iconStyles.forEach { style ->
             val tile = LinearLayout(this).apply {
@@ -328,6 +444,24 @@ class MainActivity : Activity() {
             })
         }
         content.addView(grid)
+        if (hasPapirus && papirusFile != null) {
+            val originalTile = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                setPadding(dp(8), dp(12), dp(8), dp(12)); background = rounded(Color.rgb(37, 49, 77), 16)
+                setOnClickListener { createPapirusShortcut(app, papirusFile) }
+            }
+            originalTile.addView(ImageView(this).apply {
+                setImageBitmap(android.graphics.BitmapFactory.decodeFile(papirusFile.absolutePath))
+                scaleType = ImageView.ScaleType.FIT_CENTER
+            }, LinearLayout.LayoutParams(dp(76), dp(76)))
+            originalTile.addView(text("PAPIRUS ORIGINAL", 11f, Color.WHITE, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(2)) })
+            originalTile.addView(text("Imported icon", 10f, muted).apply { gravity = Gravity.CENTER })
+            grid.addView(originalTile, GridLayout.LayoutParams().apply {
+                width = 0; height = -2
+                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                setMargins(dp(4), dp(4), dp(4), dp(4))
+            })
+        }
         android.app.AlertDialog.Builder(this)
             .setView(ScrollView(this).apply { addView(content) })
             .setNegativeButton("Cancel", null)
