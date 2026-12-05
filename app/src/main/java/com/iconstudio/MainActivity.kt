@@ -315,7 +315,7 @@ class MainActivity : Activity() {
                 setOnClickListener { createShortcut(app, style) }
             }
             tile.addView(ImageView(this).apply {
-                setImageBitmap(makeStyledIcon(app.icon, colors[selectedColor], style.mode))
+                setImageBitmap(makeStyledIcon(app.label, colors[selectedColor], style.mode))
                 scaleType = ImageView.ScaleType.FIT_CENTER
             }, LinearLayout.LayoutParams(dp(76), dp(76)))
             tile.addView(text(style.title, 11f, Color.WHITE, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(2)) })
@@ -349,66 +349,53 @@ class MainActivity : Activity() {
         } else Toast.makeText(this, "Your launcher does not allow pinned shortcuts", Toast.LENGTH_LONG).show()
     }
 
-    private fun makeStyledIcon(appIcon: android.graphics.drawable.Drawable, base: Int, mode: Int): Bitmap {
+    // Draw a complete app pictogram. The original launcher icon is deliberately not reused.
+    private fun makeStyledIcon(appLabel: String, base: Int, mode: Int): Bitmap {
         val bmp = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bmp)
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        val rect = RectF(7f, 7f, 185f, 185f)
-        val radius = if (mode == 5) 34f else 48f
-        val path = Path().apply { addRoundRect(rect, radius, radius, Path.Direction.CW) }
-        val dark = Color.rgb((Color.red(base) * 0.48f).toInt(), (Color.green(base) * 0.48f).toInt(), (Color.blue(base) * 0.48f).toInt())
-        val light = Color.rgb(minOf(255, Color.red(base) + 55), minOf(255, Color.green(base) + 55), minOf(255, Color.blue(base) + 55))
+        val c = Canvas(bmp)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
         val palettes = arrayOf(
-            intArrayOf(0xFFB85CFF.toInt(),0xFF4737D9.toInt()),
-            intArrayOf(0xFF72F0D0.toInt(),0xFF1497B8.toInt()),
-            intArrayOf(0xFFFFB36B.toInt(),0xFFFF4D88.toInt()),
-            intArrayOf(0xFF54C8FF.toInt(),0xFF6655E8.toInt()),
-            intArrayOf(0xFFFF9BCB.toInt(),0xFF8C5BFF.toInt()),
-            intArrayOf(0xFFFF8C78.toInt(),0xFFFF4E9B.toInt()),
-            intArrayOf(0xFF5BE6B0.toInt(),0xFF16A8A4.toInt()),
-            intArrayOf(0xFFBA83FF.toInt(),0xFF5B66E8.toInt()),
-            intArrayOf(0xFFFFD66B.toInt(),0xFFFF8D55.toInt()),
-            intArrayOf(0xFFFF765F.toInt(),0xFFE83278.toInt()),
-            intArrayOf(0xFFFF8CC8.toInt(),0xFFB54FE8.toInt()),
-            intArrayOf(0xFF65C9FF.toInt(),0xFF315FE2.toInt()),
-            intArrayOf(0xFFFFB34F.toInt(),0xFFFF6A39.toInt()),
-            intArrayOf(0xFFFFA56D.toInt(),0xFF8B4EEB.toInt()),
-            intArrayOf(0xFF62E9D1.toInt(),0xFF2188D8.toInt()),
-            intArrayOf(0xFFFF4FA8.toInt(),0xFF6E43E8.toInt())
+            intArrayOf(0xFF8B5CF6.toInt(),0xFFEC4899.toInt()), intArrayOf(0xFF2DD4BF.toInt(),0xFF0284C7.toInt()),
+            intArrayOf(0xFFFFB454.toInt(),0xFFEF476F.toInt()), intArrayOf(0xFF38BDF8.toInt(),0xFF4F46E5.toInt()),
+            intArrayOf(0xFFF9A8D4.toInt(),0xFF9F7AEA.toInt()), intArrayOf(0xFFFF8066.toInt(),0xFFE83E8C.toInt()),
+            intArrayOf(0xFF6EE7B7.toInt(),0xFF0D9488.toInt()), intArrayOf(0xFFC4B5FD.toInt(),0xFF6366F1.toInt()),
+            intArrayOf(0xFFFDE047.toInt(),0xFFF97316.toInt()), intArrayOf(0xFFFB7185.toInt(),0xFFBE185D.toInt()),
+            intArrayOf(0xFFE879F9.toInt(),0xFF7C3AED.toInt()), intArrayOf(0xFF7DD3FC.toInt(),0xFF2563EB.toInt()),
+            intArrayOf(0xFFFBBF24.toInt(),0xFFEA580C.toInt()), intArrayOf(0xFFFDA4AF.toInt(),0xFF7C3AED.toInt()),
+            intArrayOf(0xFF5EEAD4.toInt(),0xFF0EA5E9.toInt()), intArrayOf(0xFFF472B6.toInt(),0xFF6D28D9.toInt())
         )
-        val palette = palettes[mode.coerceIn(0, 15)]
-        p.shader = LinearGradient(12f, 8f, 180f, 184f, palette, null, Shader.TileMode.CLAMP)
-        canvas.drawPath(path, p)
-        p.shader = null
-        when (mode) {
-            0 -> {
-                p.style = Paint.Style.STROKE; p.strokeWidth = 5f; p.color = Color.WHITE
-                canvas.drawRoundRect(RectF(12f, 12f, 180f, 180f), 46f, 46f, p)
-                p.color = base; p.strokeWidth = 2.5f
-                canvas.drawRoundRect(RectF(18f, 18f, 174f, 174f), 40f, 40f, p)
-                p.style = Paint.Style.FILL
-            }
-            1, 4, 7 -> {
-                p.color = 0x55FFFFFF
-                canvas.drawRoundRect(RectF(14f, 12f, 178f, 82f), 40f, 40f, p)
-                p.color = 0x55FFFFFF
-                canvas.drawCircle(150f, 145f, 38f, p)
-            }
-            2 -> { p.color = base; canvas.drawCircle(96f, 96f, 69f, p) }
-            3, 5 -> { p.color = 0xCCFFFFFF.toInt(); canvas.drawCircle(96f, 96f, 67f, p) }
-            6 -> { p.color = dark; canvas.drawCircle(96f, 96f, 70f, p) }
+        val colors = palettes[mode.coerceIn(0,15)]
+        p.shader = LinearGradient(18f,12f,174f,180f,colors[0],colors[1],Shader.TileMode.CLAMP)
+        c.drawRoundRect(RectF(9f,9f,183f,183f),49f,49f,p); p.shader=null
+        p.color = 0x44FFFFFF
+        c.drawCircle(145f,45f,43f,p); c.drawRoundRect(RectF(18f,112f,174f,174f),30f,30f,p)
+        p.color = 0x22FFFFFF; c.drawRoundRect(RectF(14f,14f,178f,178f),46f,46f,p)
+        p.color = Color.WHITE; p.style=Paint.Style.STROKE; p.strokeWidth=9f
+        fun line(vararg xy: Float) { val path=Path(); path.moveTo(xy[0],xy[1]); var i=2; while(i<xy.size){path.lineTo(xy[i],xy[i+1]);i+=2}; c.drawPath(path,p) }
+        fun circle(x:Float,y:Float,r:Float,fill:Boolean=true){p.style=if(fill) Paint.Style.FILL else Paint.Style.STROKE;c.drawCircle(x,y,r,p)}
+        fun rounded(l:Float,t:Float,r:Float,b:Float,rad:Float=14f,fill:Boolean=false){p.style=if(fill) Paint.Style.FILL else Paint.Style.STROKE;c.drawRoundRect(RectF(l,t,r,b),rad,rad,p)}
+        fun arc(l:Float,t:Float,r:Float,b:Float,start:Float,sweep:Float){c.drawArc(RectF(l,t,r,b),start,sweep,false,p)}
+        val n=appLabel.lowercase()
+        when {
+            listOf("camera","cam").any{n.contains(it)} -> { circle(96f,96f,49f,false);circle(96f,96f,22f);rounded(48f,53f,144f,139f,18f);rounded(67f,42f,91f,56f,5f,true) }
+            listOf("photo","gallery","image","google photos").any{n.contains(it)} -> { circle(96f,96f,39f,false);line(96f,57f,96f,135f);line(57f,96f,135f,96f);circle(96f,96f,12f) }
+            listOf("music","spotify","youtube music","audio").any{n.contains(it)} -> { circle(96f,96f,47f);p.color=colors[1];circle(96f,96f,37f);p.color=Color.WHITE;line(85f,70f,85f,120f,127f,109f,127f,59f) }
+            listOf("setting","config").any{n.contains(it)} -> { circle(96f,96f,29f,false);circle(96f,96f,12f);for(i in 0..7){val a=i*Math.PI/4;line((96+39*kotlin.math.cos(a)).toFloat(),(96+39*kotlin.math.sin(a)).toFloat(),(96+57*kotlin.math.cos(a)).toFloat(),(96+57*kotlin.math.sin(a)).toFloat())} }
+            listOf("phone","dialer","call").any{n.contains(it)} -> { val q=Path();q.moveTo(69f,53f);q.cubicTo(55f,54f,54f,76f,69f,103f);q.cubicTo(88f,137f,119f,145f,137f,126f);line(69f,53f,85f,75f,74f,88f,105f,119f,119f,108f,139f,125f) }
+            listOf("message","chat","sms","whatsapp","telegram").any{n.contains(it)} -> { rounded(43f,48f,150f,126f,25f,true);p.color=colors[1];line(66f,118f,55f,145f,88f,125f);p.color=Color.WHITE;circle(76f,86f,5f);circle(96f,86f,5f);circle(116f,86f,5f) }
+            listOf("map","navigation","location").any{n.contains(it)} -> { val q=Path();q.moveTo(96f,145f);q.cubicTo(83f,124f,55f,97f,55f,79f);q.cubicTo(55f,25f,137f,25f,137f,79f);q.cubicTo(137f,98f,109f,125f,96f,145f);c.drawPath(q,p);circle(96f,78f,15f,false) }
+            listOf("browser","chrome","internet","web").any{n.contains(it)} -> { circle(96f,96f,48f,false);line(48f,96f,144f,96f);arc(60f,48f,132f,144f,70f,220f);arc(60f,48f,132f,144f,250f,220f) }
+            listOf("mail","gmail","email").any{n.contains(it)} -> { rounded(43f,57f,149f,133f,13f);line(48f,64f,96f,102f,144f,64f) }
+            listOf("calendar","date").any{n.contains(it)} -> { rounded(49f,48f,143f,145f,15f);line(49f,77f,143f,77f);line(72f,39f,72f,62f);line(120f,39f,120f,62f);circle(78f,101f,5f);circle(112f,101f,5f);circle(78f,124f,5f);circle(112f,124f,5f) }
+            listOf("clock","time","alarm").any{n.contains(it)} -> { circle(96f,96f,48f,false);line(96f,64f,96f,96f,122f,112f) }
+            listOf("file","folder","drive","document").any{n.contains(it)} -> { val q=Path();q.moveTo(42f,66f);q.lineTo(82f,66f);q.lineTo(96f,80f);q.lineTo(150f,80f);q.lineTo(150f,137f);q.lineTo(42f,137f);q.close();c.drawPath(q,p);line(63f,103f,128f,103f) }
+            listOf("contact","people","person").any{n.contains(it)} -> { circle(96f,72f,23f);arc(49f,92f,143f,158f,180f,180f) }
+            listOf("calculator","calc").any{n.contains(it)} -> { rounded(54f,42f,138f,150f,13f);rounded(67f,54f,125f,78f,5f);for(y in 96..132 step 18) for(x in 78..114 step 18) circle(x.toFloat(),y.toFloat(),4f) }
+            listOf("store","play","market").any{n.contains(it)} -> { val q=Path();q.moveTo(66f,47f);q.lineTo(139f,96f);q.lineTo(66f,145f);q.close();c.drawPath(q,p) }
+            else -> { circle(96f,96f,43f,false);line(69f,111f,96f,66f,123f,111f);line(76f,122f,116f,122f);circle(96f,96f,7f) }
         }
-        val bounds = RectF(43f, 43f, 149f, 149f)
-        appIcon.setBounds(43, 43, 149, 149)
-        canvas.save()
-        canvas.clipPath(Path().apply { addRoundRect(bounds, 27f, 27f, Path.Direction.CW) })
-        appIcon.draw(canvas)
-        canvas.restore()
-        if (mode == 0 || mode == 1 || mode == 4 || mode == 7) {
-            p.style = Paint.Style.STROKE; p.strokeWidth = 2.5f; p.color = 0xAAFFFFFF.toInt()
-            canvas.drawRoundRect(RectF(9f, 9f, 183f, 183f), 47f, 47f, p)
-            p.style = Paint.Style.FILL
-        }
+        p.style=Paint.Style.STROKE;p.strokeWidth=2.5f;p.color=0x99FFFFFF.toInt()
+        c.drawRoundRect(RectF(10f,10f,182f,182f),48f,48f,p)
         return bmp
     }
 
