@@ -126,7 +126,7 @@ class MainActivity : Activity() {
                     for (j in 0 until palette.childCount) (palette.getChildAt(j) as TextView).apply {
                         text = if (j == i) "✓" else ""
                         background = GradientDrawable().apply {
-                            shape = GradientDrawable.OVAL; setColor(colors[j])
+                            shape = GradientDrawable.OVAL; setColor(this@MainActivity.colors[j])
                             if (j == i) setStroke(dp(3), Color.WHITE)
                         }
                     }
@@ -145,7 +145,7 @@ class MainActivity : Activity() {
         search = EditText(this).apply {
             hint = "Search installed apps"
             setHintTextColor(0xFF8994AD.toInt()); setTextColor(Color.WHITE); textSize = 14f
-            singleLine = true; setPadding(dp(15), 0, dp(15), 0)
+            setSingleLine(true); setPadding(dp(15), 0, dp(15), 0)
             background = rounded(panel, 14)
         }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(50)).apply { bottomMargin = dp(8) })
