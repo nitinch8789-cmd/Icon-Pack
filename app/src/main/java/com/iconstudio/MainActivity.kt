@@ -101,7 +101,7 @@ class MainActivity : Activity() {
         val heroBottom = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         heroBottom.addView(text("✧  PREMIUM GRADIENT STYLE", 10f, Color.WHITE, true), LinearLayout.LayoutParams(0, -2, 1f))
         heroBottom.addView(text("PIXEL READY", 9f, Color.WHITE, true).apply {
-            setPadding(dp(10), dp(6), dp(10), dp(6)); background = rounded(0x334FFFFFF, 20)
+            setPadding(dp(10), dp(6), dp(10), dp(6)); background = rounded(0x33FFFFFF, 20)
         })
         hero.addView(heroBottom)
         val heroParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18) }
