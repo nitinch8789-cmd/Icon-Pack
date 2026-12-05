@@ -261,12 +261,20 @@ class MainActivity : Activity() {
             return
         }
         val chosen = selectedApps.values.toList()
-        selectedApps.clear()
-        renderApps()
-        chosen.forEachIndexed { index, app ->
-            window.decorView.postDelayed({ createShortcut(app) }, index * 1100L)
-        }
-        Toast.makeText(this, "Shortcut requests sent. Approve each system prompt.", Toast.LENGTH_LONG).show()
+        val options = iconStyles.map { it.title + " — " + it.subtitle }.toTypedArray()
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Choose style for all selected apps")
+            .setItems(options) { _, which ->
+                val style = iconStyles[which]
+                selectedApps.clear()
+                renderApps()
+                chosen.forEachIndexed { index, app ->
+                    window.decorView.postDelayed({ createShortcut(app, style) }, index * 1100L)
+                }
+                Toast.makeText(this, "Approve each shortcut prompt on your home screen.", Toast.LENGTH_LONG).show()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private data class IconStyle(val id: String, val title: String, val subtitle: String, val mode: Int)
