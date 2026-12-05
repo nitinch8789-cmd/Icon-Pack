@@ -119,6 +119,13 @@ class MainActivity : Activity() {
             background = rounded(panel, 15)
         }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(52)).apply { bottomMargin = dp(10) })
+        root.addView(TextView(this).apply {
+            text = "＋  IMPORT ICON PACK (ZIP)"
+            textSize = 13f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER
+            setTextColor(Color.WHITE); background = gradient(Color.rgb(49, 91, 158), Color.rgb(79, 70, 160), 14)
+            setPadding(dp(12), dp(15), dp(12), dp(15))
+            setOnClickListener { choosePapirusPack() }
+        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { renderApps() }
@@ -356,37 +363,24 @@ class MainActivity : Activity() {
     )
 
     private fun showIconGallery(app: AppItem) {
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            setBackgroundColor(bg)
-        }
-        content.addView(text("Choose your new icon", 20f, Color.WHITE, true))
-        content.addView(text("${app.label} • 16 original designs", 12f, muted).apply { setPadding(0, dp(5), 0, dp(12)) })
-        val grid = GridLayout(this).apply { columnCount = 2 }
-        iconStyles.forEach { style ->
-            val tile = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-                setPadding(dp(8), dp(12), dp(8), dp(12)); background = rounded(panel, 17)
-                setOnClickListener { createShortcut(app, style) }
+        val files = papirusDir.listFiles()?.filter { it.isFile && it.name.endsWith(".png", true) }?.sortedBy { it.name.lowercase() }.orEmpty()
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(14), dp(16), dp(14)); setBackgroundColor(bg) }
+        content.addView(text("Imported icon packs", 20f, Color.WHITE, true))
+        content.addView(text(app.label + " • Choose an imported icon", 12f, muted).apply { setPadding(0, dp(5), 0, dp(12)) })
+        if (files.isEmpty()) {
+            content.addView(text("No icon pack imported yet. Use IMPORT ICON PACK (ZIP) on the main screen.", 13f, muted).apply { setPadding(dp(8), dp(24), dp(8), dp(24)) })
+        } else {
+            val grid = GridLayout(this).apply { columnCount = 3 }
+            files.take(120).forEach { file ->
+                val tile = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(6), dp(8), dp(6), dp(8)); background = rounded(panel, 15); setOnClickListener { createPapirusShortcut(app, file) } }
+                tile.addView(ImageView(this).apply { val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 }; setImageBitmap(android.graphics.BitmapFactory.decodeFile(file.absolutePath, opts)); scaleType = ImageView.ScaleType.FIT_CENTER }, LinearLayout.LayoutParams(dp(58), dp(58)))
+                tile.addView(text(file.name.removeSuffix(".png").take(13), 9f, Color.WHITE, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(5), 0, 0); maxLines = 1 })
+                grid.addView(tile, GridLayout.LayoutParams().apply { width = 0; height = -2; columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f); setMargins(dp(3), dp(3), dp(3), dp(3)) })
             }
-            tile.addView(ImageView(this).apply {
-                setImageBitmap(makeStyledIcon(app.label, colors[selectedColor], style.mode))
-                scaleType = ImageView.ScaleType.FIT_CENTER
-            }, LinearLayout.LayoutParams(dp(76), dp(76)))
-            tile.addView(text(style.title, 11f, Color.WHITE, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(2)) })
-            tile.addView(text(style.subtitle, 10f, muted).apply { gravity = Gravity.CENTER })
-            grid.addView(tile, GridLayout.LayoutParams().apply {
-                width = 0; height = -2
-                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-                setMargins(dp(4), dp(4), dp(4), dp(4))
-            })
+            content.addView(grid)
+            if (files.size > 120) content.addView(text("Showing first 120 icons.", 10f, muted))
         }
-        content.addView(grid)
-        android.app.AlertDialog.Builder(this)
-            .setView(ScrollView(this).apply { addView(content) })
-            .setNegativeButton("Close", null)
-            .show()
+        android.app.AlertDialog.Builder(this).setView(ScrollView(this).apply { addView(content) }).setNegativeButton("Close", null).show()
     }
 
     private fun createShortcut(app: AppItem, style: IconStyle) {
