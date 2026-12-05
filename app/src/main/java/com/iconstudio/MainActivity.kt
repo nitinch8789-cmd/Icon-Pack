@@ -241,17 +241,38 @@ class MainActivity : Activity() {
 
     private fun createPapirusShortcut(app: AppItem, file: File) {
         try {
-            val bitmap = android.graphics.BitmapFactory.decodeFile(file.absolutePath)
+            val source = android.graphics.BitmapFactory.decodeFile(file.absolutePath)
                 ?: throw IllegalStateException("Icon image could not be decoded")
+            // Give the launcher a square, high-resolution bitmap so it uses the
+            // selected pack artwork instead of falling back to the app's icon.
+            val side = 192
+            val scaled = android.graphics.Bitmap.createBitmap(side, side, android.graphics.Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(scaled)
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG)
+            val scale = minOf(side.toFloat() / source.width, side.toFloat() / source.height)
+            val width = (source.width * scale).toInt()
+            val height = (source.height * scale).toInt()
+            val left = (side - width) / 2f
+            val top = (side - height) / 2f
+            canvas.drawBitmap(source, null, android.graphics.RectF(left, top, left + width, top + height), paint)
+            source.recycle()
+
             val launch = packageManager.getLaunchIntentForPackage(app.packageName)
                 ?: throw IllegalStateException("App launch activity not found")
-            val shortcut = ShortcutInfo.Builder(this, "papirus_" + app.packageName.replace('.', '_'))
-                .setShortLabel(app.label.take(10)).setLongLabel(app.label)
-                .setIcon(Icon.createWithBitmap(bitmap)).setIntent(launch).build()
+            // Include the selected filename in the ID to avoid launcher cache
+            // collisions when the user chooses a different icon for this app.
+            val iconKey = file.nameWithoutExtension.replace(Regex("[^A-Za-z0-9_-]"), "_").take(40)
+            val shortcutId = "icon_${app.packageName.replace('.', '_')}_${iconKey}"
+            val shortcut = ShortcutInfo.Builder(this, shortcutId)
+                .setShortLabel(app.label.take(25))
+                .setLongLabel(app.label)
+                .setIcon(Icon.createWithAdaptiveBitmap(scaled))
+                .setIntent(launch)
+                .build()
             val manager = getSystemService(ShortcutManager::class.java)
             if (manager.isRequestPinShortcutSupported) {
                 manager.requestPinShortcut(shortcut, null)
-                Toast.makeText(this, "Approve the Papirus shortcut on your home screen", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "Selected icon shortcut requested. Approve it on your home screen.", Toast.LENGTH_LONG).show()
             } else Toast.makeText(this, "Your launcher does not allow pinned shortcuts", Toast.LENGTH_LONG).show()
         } catch (e: Exception) {
             Toast.makeText(this, "Could not create icon: ${e.message}", Toast.LENGTH_LONG).show()
