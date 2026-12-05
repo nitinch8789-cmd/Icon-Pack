@@ -21,6 +21,7 @@ class MainActivity : Activity() {
     private val colors = listOf(Color.rgb(255,82,82), Color.rgb(255,171,64), Color.rgb(255,213,79), Color.rgb(102,187,106), Color.rgb(38,198,218), Color.rgb(66,165,245), Color.rgb(126,87,194), Color.rgb(236,64,122))
     private var selectedColor = 0
     private lateinit var list: LinearLayout
+    private val selectedApps = linkedMapOf<String, AppItem>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,7 +36,8 @@ class MainActivity : Activity() {
             palette.addView(swatch, LinearLayout.LayoutParams(0, 44, 1f).apply { setMargins(3,3,3,12) })
         }
         root.addView(palette)
-        root.addView(TextView(this).apply { text = "Choose an app to create a colorful home-screen shortcut"; setTextColor(Color.WHITE); textSize = 16f; setPadding(0,8,0,12) })
+        root.addView(TextView(this).apply { text = "Select multiple apps, then create shortcuts"; setTextColor(Color.WHITE); textSize = 16f; setPadding(0,8,0,8) })
+        root.addView(Button(this).apply { text = "CREATE SELECTED ICONS"; setOnClickListener { createSelectedShortcuts() } })
         val scroll = ScrollView(this)
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scroll.addView(list)
@@ -53,15 +55,26 @@ class MainActivity : Activity() {
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(10,8,10,8) }
                 row.addView(ImageView(this).apply { setImageDrawable(app.icon) }, LinearLayout.LayoutParams(48,48))
                 row.addView(TextView(this).apply { text = app.label; textSize = 16f; setTextColor(Color.WHITE); setPadding(14,0,8,0) }, LinearLayout.LayoutParams(0, -2, 1f))
+                row.addView(CheckBox(this).apply { buttonTintList = android.content.res.ColorStateList.valueOf(Color.WHITE); setOnCheckedChangeListener { _, checked -> if (checked) selectedApps[app.packageName] = app else selectedApps.remove(app.packageName) } })
                 row.addView(Button(this).apply { text = "Create"; setOnClickListener { createShortcut(app) } })
                 list.addView(row)
                 list.addView(View(this).apply { setBackgroundColor(0x33FFFFFF) }, LinearLayout.LayoutParams(-1,1))
             }
     }
 
+    private fun createSelectedShortcuts() {
+        if (selectedApps.isEmpty()) { Toast.makeText(this, "Select at least one app", Toast.LENGTH_SHORT).show(); return }
+        val chosen = selectedApps.values.toList()
+        selectedApps.clear()
+        chosen.forEachIndexed { index, app ->
+            window.decorView.postDelayed({ createShortcut(app) }, index * 900L)
+        }
+        Toast.makeText(this, "Shortcut requests sent. Approve the system prompts.", Toast.LENGTH_LONG).show()
+    }
+
     private fun createShortcut(app: AppItem) {
         val launch = packageManager.getLaunchIntentForPackage(app.packageName) ?: return
-        val shortcut = ShortcutInfo.Builder(this, "iconstudio_" + app.packageName.replace('.', '_'))
+        val shortcut = ShortcutInfo.Builder(this, "iconstudio_" + app.packageName.replace('.', '_') + "_" + selectedColor)
             .setShortLabel(app.label.take(10)).setLongLabel(app.label)
             .setIcon(Icon.createWithBitmap(makeBadge(app.label, colors[selectedColor])))
             .setIntent(launch).build()
