@@ -258,23 +258,21 @@ class MainActivity : Activity() {
             canvas.drawBitmap(source, null, android.graphics.RectF(left, top, left + width, top + height), paint)
             source.recycle()
 
-            val launch = packageManager.getLaunchIntentForPackage(app.packageName)
-                ?: throw IllegalStateException("App launch activity not found")
-            // Include the selected filename in the ID to avoid launcher cache
-            // collisions when the user chooses a different icon for this app.
-            val iconKey = file.nameWithoutExtension.replace(Regex("[^A-Za-z0-9_-]"), "_").take(40)
-            val shortcutId = "icon_${app.packageName.replace('.', '_')}_${iconKey}"
-            val shortcut = ShortcutInfo.Builder(this, shortcutId)
-                .setShortLabel(app.label.take(25))
-                .setLongLabel(app.label)
-                .setIcon(Icon.createWithAdaptiveBitmap(scaled))
-                .setIntent(launch)
-                .build()
-            val manager = getSystemService(ShortcutManager::class.java)
-            if (manager.isRequestPinShortcutSupported) {
-                manager.requestPinShortcut(shortcut, null)
-                Toast.makeText(this, "Selected icon shortcut requested. Approve it on your home screen.", Toast.LENGTH_LONG).show()
-            } else Toast.makeText(this, "Your launcher does not allow pinned shortcuts", Toast.LENGTH_LONG).show()
+            val widgetDir = File(filesDir, "widget_icons").apply { mkdirs() }
+            val token = "${app.packageName.replace('.', '_')}_${System.currentTimeMillis()}"
+            val iconFile = File(widgetDir, "$token.png")
+            iconFile.outputStream().use { scaled.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            getSharedPreferences("icon_widgets", MODE_PRIVATE).edit()
+                .putString("pending_$token", "${app.packageName}|$iconFile|${app.label}").apply()
+            val provider = android.content.ComponentName(this, IconWidgetProvider::class.java)
+            val extras = Bundle().apply { putString(IconWidgetConfigureActivity.EXTRA_TOKEN, token) }
+            val manager = android.appwidget.AppWidgetManager.getInstance(this)
+            if (android.os.Build.VERSION.SDK_INT >= 26 && manager.isRequestPinAppWidgetSupported) {
+                manager.requestPinAppWidget(provider, extras, null)
+                Toast.makeText(this, "Add the icon widget to your home screen.", Toast.LENGTH_LONG).show()
+            } else {
+                Toast.makeText(this, "Your launcher does not support pinned widgets.", Toast.LENGTH_LONG).show()
+            }
         } catch (e: Exception) {
             Toast.makeText(this, "Could not create icon: ${e.message}", Toast.LENGTH_LONG).show()
         }
