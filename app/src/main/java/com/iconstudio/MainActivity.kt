@@ -471,7 +471,8 @@ class MainActivity : Activity() {
             content.addView(text("PAPIRUS ICON LIBRARY • ${papirusFiles.size} icons", 13f, Color.rgb(169, 193, 255), true)
                 .apply { setPadding(dp(4), dp(18), 0, dp(8)) })
             val papirusGrid = GridLayout(this).apply { columnCount = 2 }
-            papirusFiles.forEach { file ->
+            // Keep the picker responsive: do not create thousands of views at once.
+            papirusFiles.take(48).forEach { file ->
                 val tile = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER
@@ -480,7 +481,8 @@ class MainActivity : Activity() {
                     setOnClickListener { createPapirusShortcut(app, file) }
                 }
                 tile.addView(ImageView(this).apply {
-                    setImageBitmap(android.graphics.BitmapFactory.decodeFile(file.absolutePath))
+                    val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 }
+                    setImageBitmap(android.graphics.BitmapFactory.decodeFile(file.absolutePath, opts))
                     scaleType = ImageView.ScaleType.FIT_CENTER
                 }, LinearLayout.LayoutParams(dp(68), dp(68)))
                 tile.addView(text(file.name.removeSuffix(".png").take(20), 10f, Color.WHITE, true)
@@ -492,6 +494,10 @@ class MainActivity : Activity() {
                 })
             }
             content.addView(papirusGrid)
+            if (papirusFiles.size > 48) {
+                content.addView(text("Showing 48 of ${papirusFiles.size} icons. More icons will be added in pages.", 11f, muted)
+                    .apply { setPadding(dp(4), dp(8), 0, dp(4)) })
+            }
         }
         android.app.AlertDialog.Builder(this)
             .setView(ScrollView(this).apply { addView(content) })
