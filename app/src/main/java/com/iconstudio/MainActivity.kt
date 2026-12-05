@@ -81,113 +81,63 @@ class MainActivity : Activity() {
     private fun buildScreen() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(14), dp(18), dp(12))
+            setPadding(dp(18), dp(18), dp(18), dp(12))
             setBackgroundColor(bg)
         }
-
-        val top = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        val brandMark = TextView(this).apply {
+        val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        header.addView(TextView(this).apply {
             text = "✦"; textSize = 25f; gravity = Gravity.CENTER; setTextColor(Color.WHITE)
-            background = gradient(Color.rgb(71, 124, 255), Color.rgb(155, 83, 245), 16)
-        }
-        top.addView(brandMark, LinearLayout.LayoutParams(dp(48), dp(48)))
-        val brandText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0) }
-        brandText.addView(text("ICON STUDIO", 20f, Color.WHITE, true))
-        brandText.addView(text("MAKE YOUR HOME SCREEN YOURS", 9f, muted, true).apply { setPadding(0, dp(3), 0, 0); letterSpacing = 0.08f })
-        top.addView(brandText, LinearLayout.LayoutParams(0, -2, 1f))
-        top.addView(text("V 2.0", 10f, Color.rgb(167, 190, 255), true).apply {
-            setPadding(dp(10), dp(7), dp(10), dp(7)); background = rounded(Color.rgb(34, 48, 78), 20)
+            background = gradient(Color.rgb(62, 126, 255), Color.rgb(151, 77, 237), 17)
+        }, LinearLayout.LayoutParams(dp(50), dp(50)))
+        val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0) }
+        brand.addView(text("ICON STUDIO", 21f, Color.WHITE, true))
+        brand.addView(text("FRESH ICONS FOR YOUR HOME", 9f, muted, true).apply { setPadding(0, dp(3), 0, 0); letterSpacing = 0.08f })
+        header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(text("NEW", 10f, Color.rgb(190, 205, 255), true).apply {
+            setPadding(dp(12), dp(7), dp(12), dp(7)); background = rounded(Color.rgb(37, 48, 78), 20)
         })
-        root.addView(top)
+        root.addView(header)
 
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(18), dp(18), dp(18))
-            background = gradient(Color.rgb(40, 62, 112), Color.rgb(72, 48, 112), 22)
+            setPadding(dp(18), dp(20), dp(18), dp(20))
+            background = gradient(Color.rgb(35, 68, 132), Color.rgb(91, 48, 132), 24)
         }
-        hero.addView(text("A fresh look. One tap away.", 21f, Color.WHITE, true))
-        hero.addView(text("Create beautiful custom shortcuts while keeping your Pixel launcher.", 12f, 0xFFE0E5FF.toInt()).apply { setPadding(0, dp(7), 0, dp(14)) })
-        val heroBottom = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        heroBottom.addView(text("✧  PREMIUM GRADIENT STYLE", 10f, Color.WHITE, true), LinearLayout.LayoutParams(0, -2, 1f))
-        heroBottom.addView(text("PIXEL READY", 9f, Color.WHITE, true).apply {
-            setPadding(dp(10), dp(6), dp(10), dp(6)); background = rounded(0x33FFFFFF, 20)
-        })
-        hero.addView(heroBottom)
-        val heroParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18) }
-        root.addView(hero, heroParams)
+        hero.addView(text("Your apps. Reimagined.", 23f, Color.WHITE, true))
+        hero.addView(text("Choose a fresh icon design for any app on your phone.", 13f, 0xFFE5E9FF.toInt()).apply { setPadding(0, dp(8), 0, 0) })
+        root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18) })
 
-        root.addView(text("01  CHOOSE YOUR STYLE", 11f, muted, true).apply { setPadding(dp(2), dp(20), 0, dp(10)); letterSpacing = 0.06f })
-        val palette = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-            setPadding(dp(5), dp(10), dp(5), dp(10)); background = rounded(panel, 17)
-        }
-        colors.forEachIndexed { i, c ->
-            val swatch = TextView(this).apply {
-                text = if (selectedColor == i) "✓" else ""
-                textSize = 15f; gravity = Gravity.CENTER; setTextColor(Color.WHITE)
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL; setColor(c)
-                    if (selectedColor == i) setStroke(dp(3), Color.WHITE)
-                }
-                elevation = if (selectedColor == i) dp(4).toFloat() else 0f
-                setOnClickListener {
-                    selectedColor = i
-                    for (j in 0 until palette.childCount) (palette.getChildAt(j) as TextView).apply {
-                        text = if (j == i) "✓" else ""
-                        background = GradientDrawable().apply {
-                            shape = GradientDrawable.OVAL; setColor(this@MainActivity.colors[j])
-                            if (j == i) setStroke(dp(3), Color.WHITE)
-                        }
-                    }
-                }
-            }
-            palette.addView(swatch, LinearLayout.LayoutParams(0, dp(32), 1f).apply { setMargins(dp(4), 0, dp(4), 0) })
-        }
-        root.addView(palette)
-
-        val section = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(2), dp(20), dp(2), dp(10)) }
-        section.addView(text("02  YOUR APPS", 11f, muted, true), LinearLayout.LayoutParams(0, -2, 1f))
+        val section = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(2), dp(22), dp(2), dp(10)) }
+        section.addView(text("YOUR INSTALLED APPS", 12f, muted, true), LinearLayout.LayoutParams(0, -2, 1f))
         selectedLabel = text("0 selected", 11f, Color.rgb(169, 193, 255), true)
         section.addView(selectedLabel)
         root.addView(section)
 
         search = EditText(this).apply {
-            hint = "Search installed apps"
-            setHintTextColor(0xFF8994AD.toInt()); setTextColor(Color.WHITE); textSize = 14f
-            setSingleLine(true); setPadding(dp(15), 0, dp(15), 0)
-            background = rounded(panel, 14)
+            hint = "Search apps"; setHintTextColor(0xFF8994AD.toInt()); setTextColor(Color.WHITE)
+            textSize = 14f; setSingleLine(true); setPadding(dp(16), 0, dp(16), 0)
+            background = rounded(panel, 15)
         }
-        root.addView(search, LinearLayout.LayoutParams(-1, dp(50)).apply { bottomMargin = dp(8) })
-        val importPack = TextView(this).apply {
-            text = "＋  IMPORT PAPIRUS ICON PACK (ZIP)"
-            textSize = 12f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER
-            setTextColor(Color.WHITE); background = rounded(Color.rgb(46, 91, 157), 12)
-            setPadding(dp(10), dp(12), dp(10), dp(12))
-            setOnClickListener { choosePapirusPack() }
-        }
-        root.addView(importPack, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        root.addView(search, LinearLayout.LayoutParams(-1, dp(52)).apply { bottomMargin = dp(10) })
         search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { renderApps() }
             override fun afterTextChanged(s: Editable?) {}
         })
 
-        val actions = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(2), 0, dp(8)) }
+        val actions = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, dp(8)) }
         selectAll = text("Select all", 12f, Color.rgb(172, 194, 255), true).apply {
-            setPadding(dp(4), dp(8), dp(12), dp(8))
+            setPadding(dp(4), dp(9), dp(12), dp(9))
             setOnClickListener {
                 val filtered = filteredApps()
-                if (filtered.isNotEmpty() && filtered.all { selectedApps.containsKey(it.packageName) }) {
+                if (filtered.isNotEmpty() && filtered.all { selectedApps.containsKey(it.packageName) })
                     filtered.forEach { selectedApps.remove(it.packageName) }
-                } else filtered.forEach { selectedApps[it.packageName] = it }
+                else filtered.forEach { selectedApps[it.packageName] = it }
                 renderApps()
             }
         }
         actions.addView(selectAll)
-        actions.addView(text("  •  Tap Create for one app, or select several", 10f, muted))
+        actions.addView(text("•  Choose an app to explore its new icons", 10f, muted))
         root.addView(actions)
 
         val scroll = ScrollView(this).apply { clipToPadding = false }
@@ -195,24 +145,19 @@ class MainActivity : Activity() {
         scroll.addView(list)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        val footer = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, 0)
-        }
-        val create = TextView(this).apply {
-            text = "✦     CREATE SELECTED SHORTCUTS"
-            textSize = 13f; typeface = Typeface.create("sans-serif", Typeface.BOLD)
-            gravity = Gravity.CENTER; setTextColor(Color.WHITE)
-            background = gradient(Color.rgb(64, 126, 255), Color.rgb(143, 83, 235), 16)
+        val footer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, 0) }
+        footer.addView(TextView(this).apply {
+            text = "✦   CREATE SELECTED ICONS"; textSize = 13f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD); gravity = Gravity.CENTER
+            setTextColor(Color.WHITE); background = gradient(Color.rgb(62, 126, 255), Color.rgb(143, 83, 235), 16)
             setOnClickListener { createSelectedShortcuts() }
-        }
-        footer.addView(create, LinearLayout.LayoutParams(-1, dp(54)))
-        footer.addView(text("Original app icons stay untouched • No extra launcher required", 10f, muted).apply {
+        }, LinearLayout.LayoutParams(-1, dp(54)))
+        footer.addView(text("Adds custom shortcuts • Original app icons remain unchanged", 10f, muted).apply {
             gravity = Gravity.CENTER; setPadding(0, dp(8), 0, 0)
         })
         root.addView(footer)
         setContentView(root)
     }
-
 
     private fun choosePapirusPack() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
@@ -416,18 +361,13 @@ class MainActivity : Activity() {
             setPadding(dp(16), dp(14), dp(16), dp(14))
             setBackgroundColor(bg)
         }
-        content.addView(text("Choose an icon design", 20f, Color.WHITE, true))
-        val papirusName = papirusMappings[app.packageName]
-        val papirusFile = papirusName?.let { File(papirusDir, "$it.png") }
-        val hasPapirus = papirusFile?.isFile == true
-        content.addView(text("${app.label} • 16 designs" + if (hasPapirus) " + PAPIRUS" else "", 12f, muted).apply { setPadding(0, dp(5), 0, dp(12)) })
+        content.addView(text("Choose your new icon", 20f, Color.WHITE, true))
+        content.addView(text("${app.label} • 16 original designs", 12f, muted).apply { setPadding(0, dp(5), 0, dp(12)) })
         val grid = GridLayout(this).apply { columnCount = 2 }
         iconStyles.forEach { style ->
             val tile = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setPadding(dp(8), dp(12), dp(8), dp(12))
-                background = rounded(panel, 16)
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                setPadding(dp(8), dp(12), dp(8), dp(12)); background = rounded(panel, 17)
                 setOnClickListener { createShortcut(app, style) }
             }
             tile.addView(ImageView(this).apply {
@@ -437,71 +377,15 @@ class MainActivity : Activity() {
             tile.addView(text(style.title, 11f, Color.WHITE, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(2)) })
             tile.addView(text(style.subtitle, 10f, muted).apply { gravity = Gravity.CENTER })
             grid.addView(tile, GridLayout.LayoutParams().apply {
-                width = 0
-                height = -2
-                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-                setMargins(dp(4), dp(4), dp(4), dp(4))
-            })
-        }
-        content.addView(grid)
-        if (hasPapirus && papirusFile != null) {
-            val originalTile = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-                setPadding(dp(8), dp(12), dp(8), dp(12)); background = rounded(Color.rgb(37, 49, 77), 16)
-                setOnClickListener { createPapirusShortcut(app, papirusFile) }
-            }
-            originalTile.addView(ImageView(this).apply {
-                setImageBitmap(android.graphics.BitmapFactory.decodeFile(papirusFile.absolutePath))
-                scaleType = ImageView.ScaleType.FIT_CENTER
-            }, LinearLayout.LayoutParams(dp(76), dp(76)))
-            originalTile.addView(text("PAPIRUS ORIGINAL", 11f, Color.WHITE, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(2)) })
-            originalTile.addView(text("Imported icon", 10f, muted).apply { gravity = Gravity.CENTER })
-            grid.addView(originalTile, GridLayout.LayoutParams().apply {
                 width = 0; height = -2
                 columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
                 setMargins(dp(4), dp(4), dp(4), dp(4))
             })
         }
-        // Always expose the full imported Papirus library, not only mapped app icons.
-        val papirusFiles = papirusDir.listFiles()
-            ?.filter { it.isFile && it.name.endsWith(".png", true) }
-            ?.sortedBy { it.name.lowercase() }
-            .orEmpty()
-        if (papirusFiles.isNotEmpty()) {
-            content.addView(text("PAPIRUS ICON LIBRARY • ${papirusFiles.size} icons", 13f, Color.rgb(169, 193, 255), true)
-                .apply { setPadding(dp(4), dp(18), 0, dp(8)) })
-            val papirusGrid = GridLayout(this).apply { columnCount = 2 }
-            // Keep the picker responsive: do not create thousands of views at once.
-            papirusFiles.take(48).forEach { file ->
-                val tile = LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER
-                    setPadding(dp(8), dp(10), dp(8), dp(10))
-                    background = rounded(panel, 16)
-                    setOnClickListener { createPapirusShortcut(app, file) }
-                }
-                tile.addView(ImageView(this).apply {
-                    val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 }
-                    setImageBitmap(android.graphics.BitmapFactory.decodeFile(file.absolutePath, opts))
-                    scaleType = ImageView.ScaleType.FIT_CENTER
-                }, LinearLayout.LayoutParams(dp(68), dp(68)))
-                tile.addView(text(file.name.removeSuffix(".png").take(20), 10f, Color.WHITE, true)
-                    .apply { gravity = Gravity.CENTER; setPadding(0, dp(7), 0, 0); maxLines = 1 })
-                papirusGrid.addView(tile, GridLayout.LayoutParams().apply {
-                    width = 0; height = -2
-                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-                    setMargins(dp(4), dp(4), dp(4), dp(4))
-                })
-            }
-            content.addView(papirusGrid)
-            if (papirusFiles.size > 48) {
-                content.addView(text("Showing 48 of ${papirusFiles.size} icons. More icons will be added in pages.", 11f, muted)
-                    .apply { setPadding(dp(4), dp(8), 0, dp(4)) })
-            }
-        }
+        content.addView(grid)
         android.app.AlertDialog.Builder(this)
             .setView(ScrollView(this).apply { addView(content) })
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton("Close", null)
             .show()
     }
 
