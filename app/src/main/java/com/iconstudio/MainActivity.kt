@@ -315,7 +315,7 @@ class MainActivity : Activity() {
                 setOnClickListener { createShortcut(app, style) }
             }
             tile.addView(ImageView(this).apply {
-                setImageBitmap(makeStyledIcon(app.label, colors[selectedColor], style.mode))
+                setImageBitmap(makeRealAppIcon(app, colors[selectedColor], style.mode))
                 scaleType = ImageView.ScaleType.FIT_CENTER
             }, LinearLayout.LayoutParams(dp(76), dp(76)))
             tile.addView(text(style.title, 11f, Color.WHITE, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, dp(2)) })
@@ -347,6 +347,40 @@ class MainActivity : Activity() {
             manager.requestPinShortcut(shortcut, null)
             Toast.makeText(this, "Approve the shortcut prompt on your home screen", Toast.LENGTH_LONG).show()
         } else Toast.makeText(this, "Your launcher does not allow pinned shortcuts", Toast.LENGTH_LONG).show()
+    }
+
+    // Keep the app's genuine installed icon as the foreground; vary only the presentation around it.
+    private fun makeRealAppIcon(app: AppItem, base: Int, mode: Int): Bitmap {
+        val bmp = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        val palettes = arrayOf(
+            intArrayOf(0xFF8B5CF6.toInt(),0xFFEC4899.toInt()), intArrayOf(0xFF2DD4BF.toInt(),0xFF0284C7.toInt()),
+            intArrayOf(0xFFFFB454.toInt(),0xFFEF476F.toInt()), intArrayOf(0xFF38BDF8.toInt(),0xFF4F46E5.toInt()),
+            intArrayOf(0xFFF9A8D4.toInt(),0xFF9F7AEA.toInt()), intArrayOf(0xFFFF8066.toInt(),0xFFE83E8C.toInt()),
+            intArrayOf(0xFF6EE7B7.toInt(),0xFF0D9488.toInt()), intArrayOf(0xFFC4B5FD.toInt(),0xFF6366F1.toInt()),
+            intArrayOf(0xFFFDE047.toInt(),0xFFF97316.toInt()), intArrayOf(0xFFFB7185.toInt(),0xFFBE185D.toInt()),
+            intArrayOf(0xFFE879F9.toInt(),0xFF7C3AED.toInt()), intArrayOf(0xFF7DD3FC.toInt(),0xFF2563EB.toInt()),
+            intArrayOf(0xFFFBBF24.toInt(),0xFFEA580C.toInt()), intArrayOf(0xFFFDA4AF.toInt(),0xFF7C3AED.toInt()),
+            intArrayOf(0xFF5EEAD4.toInt(),0xFF0EA5E9.toInt()), intArrayOf(0xFFF472B6.toInt(),0xFF6D28D9.toInt())
+        )
+        val pair = palettes[mode.coerceIn(0, 15)]
+        p.shader = LinearGradient(12f, 12f, 180f, 180f, pair[0], pair[1], Shader.TileMode.CLAMP)
+        c.drawRoundRect(RectF(7f, 7f, 185f, 185f), 48f, 48f, p)
+        p.shader = null
+        p.color = 0x33FFFFFF
+        c.drawCircle(148f, 42f, 38f, p)
+        // A clean inset gives the genuine source icon room without replacing its artwork.
+        p.color = 0x22FFFFFF
+        c.drawRoundRect(RectF(27f, 27f, 165f, 165f), 38f, 38f, p)
+        val drawable = app.icon.constantState?.newDrawable()?.mutate() ?: app.icon.mutate()
+        drawable.setBounds(38, 38, 154, 154)
+        drawable.draw(c)
+        p.color = 0x99FFFFFF.toInt()
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = 2.5f
+        c.drawRoundRect(RectF(8f, 8f, 184f, 184f), 47f, 47f, p)
+        return bmp
     }
 
     // Draw a complete app pictogram. The original launcher icon is deliberately not reused.
