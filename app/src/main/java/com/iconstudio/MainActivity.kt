@@ -358,16 +358,25 @@ class MainActivity : Activity() {
         val path = Path().apply { addRoundRect(rect, radius, radius, Path.Direction.CW) }
         val dark = Color.rgb((Color.red(base) * 0.48f).toInt(), (Color.green(base) * 0.48f).toInt(), (Color.blue(base) * 0.48f).toInt())
         val light = Color.rgb(minOf(255, Color.red(base) + 55), minOf(255, Color.green(base) + 55), minOf(255, Color.blue(base) + 55))
-        val palette = when (mode) {
-            0 -> intArrayOf(Color.rgb(8, 12, 30), Color.rgb(34, 22, 65))
-            1 -> intArrayOf(0xFFB9D9E8.toInt(), 0xFF5D7E9B.toInt())
-            2 -> intArrayOf(Color.BLACK, Color.rgb(24, 27, 38))
-            3 -> intArrayOf(0xFFFFD9E8.toInt(), 0xFFC9D9FF.toInt())
-            4 -> intArrayOf(light, dark)
-            5 -> intArrayOf(0xFFF2F4F8.toInt(), 0xFFD7DDE8.toInt())
-            6 -> intArrayOf(Color.WHITE, base)
-            else -> intArrayOf(Color.rgb(36, 220, 200), Color.rgb(105, 74, 220), Color.rgb(232, 91, 164))
-        }
+        val palettes = arrayOf(
+            intArrayOf(0xFFB85CFF.toInt(),0xFF4737D9.toInt()),
+            intArrayOf(0xFF72F0D0.toInt(),0xFF1497B8.toInt()),
+            intArrayOf(0xFFFFB36B.toInt(),0xFFFF4D88.toInt()),
+            intArrayOf(0xFF54C8FF.toInt(),0xFF6655E8.toInt()),
+            intArrayOf(0xFFFF9BCB.toInt(),0xFF8C5BFF.toInt()),
+            intArrayOf(0xFFFF8C78.toInt(),0xFFFF4E9B.toInt()),
+            intArrayOf(0xFF5BE6B0.toInt(),0xFF16A8A4.toInt()),
+            intArrayOf(0xFFBA83FF.toInt(),0xFF5B66E8.toInt()),
+            intArrayOf(0xFFFFD66B.toInt(),0xFFFF8D55.toInt()),
+            intArrayOf(0xFFFF765F.toInt(),0xFFE83278.toInt()),
+            intArrayOf(0xFFFF8CC8.toInt(),0xFFB54FE8.toInt()),
+            intArrayOf(0xFF65C9FF.toInt(),0xFF315FE2.toInt()),
+            intArrayOf(0xFFFFB34F.toInt(),0xFFFF6A39.toInt()),
+            intArrayOf(0xFFFFA56D.toInt(),0xFF8B4EEB.toInt()),
+            intArrayOf(0xFF62E9D1.toInt(),0xFF2188D8.toInt()),
+            intArrayOf(0xFFFF4FA8.toInt(),0xFF6E43E8.toInt())
+        )
+        val palette = palettes[mode.coerceIn(0, 15)]
         p.shader = LinearGradient(12f, 8f, 180f, 184f, palette, null, Shader.TileMode.CLAMP)
         canvas.drawPath(path, p)
         p.shader = null
