@@ -378,23 +378,51 @@ class MainActivity : Activity() {
         val n=appLabel.lowercase()
         when {
             listOf("amazon").any { n.contains(it) } -> {
-                // Amazon shopping bag with the recognizable lowercase a and smile-arrow.
-                p.style = Paint.Style.FILL
-                p.color = 0xEEFFFFFF.toInt()
-                val bag = Path().apply {
-                    moveTo(49f,77f); lineTo(143f,77f); lineTo(134f,145f)
-                    quadTo(132f,155f,121f,155f); lineTo(71f,155f)
-                    quadTo(60f,155f,58f,145f); close()
+                // 16 genuinely different Amazon-themed pictograms, not merely 16 background colors.
+                p.color = Color.WHITE
+                when (mode) {
+                    0, 8 -> { // shopping bag
+                        val bag=Path().apply{moveTo(49f,77f);lineTo(143f,77f);lineTo(134f,151f);quadTo(132f,160f,121f,160f);lineTo(71f,160f);quadTo(60f,160f,58f,151f);close()}
+                        p.style=Paint.Style.FILL;c.drawPath(bag,p);p.style=Paint.Style.STROKE;p.strokeWidth=8f;arc(66f,35f,126f,100f,180f,180f)
+                        p.style=Paint.Style.FILL;p.color=colors[1];p.textSize=62f;p.typeface=Typeface.create("sans-serif",Typeface.BOLD);c.drawText("a",72f,133f,p)
+                        p.style=Paint.Style.STROKE;p.strokeWidth=7f;p.color=0xFFFFA41C.toInt();val sm=Path().apply{moveTo(55f,158f);quadTo(100f,180f,146f,154f);lineTo(135f,151f);moveTo(146f,154f);lineTo(143f,166f)};c.drawPath(sm,p)
+                    }
+                    1, 10 -> { // parcel box
+                        val q=Path().apply{moveTo(42f,68f);lineTo(96f,40f);lineTo(150f,68f);lineTo(150f,132f);lineTo(96f,160f);lineTo(42f,132f);close()};p.style=Paint.Style.FILL;c.drawPath(q,p);p.color=colors[1];line(42f,68f,96f,96f,150f,68f);line(96f,96f,96f,160f);p.color=Color.WHITE;p.textSize=45f;p.typeface=Typeface.DEFAULT_BOLD;c.drawText("a",79f,88f,p)
+                    }
+                    2, 9 -> { // cart
+                        p.style=Paint.Style.STROKE;p.strokeWidth=12f;line(39f,49f,57f,49f,70f,119f,139f,119f,154f,75f,63f,75f);p.style=Paint.Style.FILL;circle(80f,145f,10f);circle(133f,145f,10f);p.textSize=38f;p.typeface=Typeface.DEFAULT_BOLD;c.drawText("a",87f,108f,p)
+                    }
+                    3 -> { // price tag
+                        val q=Path().apply{moveTo(42f,80f);lineTo(108f,39f);lineTo(158f,89f);lineTo(91f,153f);close()};p.style=Paint.Style.FILL;p.color=0xFFFFC857.toInt();c.drawPath(q,p);p.color=Color.WHITE;circle(119f,76f,8f);p.textSize=48f;p.typeface=Typeface.DEFAULT_BOLD;c.drawText("a",69f,119f,p)
+                    }
+                    4 -> { // storefront
+                        p.style=Paint.Style.FILL;rounded(48f,83f,144f,151f,8f,true);p.color=colors[1];c.drawRect(40f,64f,152f,91f,p);p.color=Color.WHITE;for(x in 48..136 step 29)c.drawRect(x.toFloat(),64f,(x+14).toFloat(),91f,p);p.textSize=42f;p.typeface=Typeface.DEFAULT_BOLD;c.drawText("a",81f,132f,p)
+                    }
+                    5 -> { // delivery van
+                        p.style=Paint.Style.FILL;rounded(30f,77f,120f,132f,12f,true);val q=Path().apply{moveTo(120f,91f);lineTo(145f,91f);lineTo(164f,111f);lineTo(164f,132f);lineTo(120f,132f);close()};c.drawPath(q,p);p.color=colors[1];circle(66f,137f,12f);circle(139f,137f,12f);p.color=Color.WHITE;p.textSize=38f;p.typeface=Typeface.DEFAULT_BOLD;c.drawText("a",64f,119f,p)
+                    }
+                    6 -> { // gift
+                        p.style=Paint.Style.FILL;rounded(42f,78f,150f,151f,12f,true);p.color=colors[1];c.drawRect(38f,68f,154f,91f,p);c.drawRect(87f,68f,105f,151f,p);p.color=Color.WHITE;arc(62f,42f,99f,82f,180f,180f);arc(94f,42f,131f,82f,180f,180f);p.textSize=30f;p.typeface=Typeface.DEFAULT_BOLD;c.drawText("a",91f,136f,p)
+                    }
+                    7 -> { // open package
+                        p.style=Paint.Style.STROKE;p.strokeWidth=8f;line(40f,90f,96f,116f,152f,90f,152f,143f,96f,169f,40f,143f,40f,90f);line(40f,90f,66f,48f,96f,75f,126f,48f,152f,90f);p.style=Paint.Style.FILL;p.textSize=42f;p.typeface=Typeface.DEFAULT_BOLD;c.drawText("a",79f,140f,p)
+                    }
+                    11 -> { // cloud
+                        p.style=Paint.Style.FILL;circle(68f,105f,30f);circle(102f,82f,39f);circle(137f,108f,27f);rounded(48f,104f,158f,143f,18f,true);p.color=colors[1];p.textSize=49f;p.typeface=Typeface.DEFAULT_BOLD;c.drawText("a",80f,126f,p)
+                    }
+                    12 -> { // shield
+                        p.style=Paint.Style.FILL;val q=Path().apply{moveTo(96f,34f);lineTo(151f,55f);lineTo(143f,117f);lineTo(96f,161f);lineTo(49f,117f);lineTo(41f,55f);close()};c.drawPath(q,p);p.color=colors[1];p.textSize=62f;p.typeface=Typeface.DEFAULT_BOLD;c.drawText("a",72f,119f,p)
+                    }
+                    13 -> { // fast delivery bag
+                        p.style=Paint.Style.STROKE;p.strokeWidth=10f;line(34f,69f,111f,69f);line(23f,91f,98f,91f);line(36f,113f,82f,113f);p.style=Paint.Style.FILL;rounded(91f,55f,151f,145f,18f,true);p.color=colors[1];p.textSize=54f;p.typeface=Typeface.DEFAULT_BOLD;c.drawText("a",103f,117f,p)
+                    }
+                    14 -> { // globe
+                        p.style=Paint.Style.STROKE;p.strokeWidth=8f;circle(96f,96f,58f,false);arc(62f,38f,130f,154f,90f,180f);arc(62f,38f,130f,154f,270f,180f);line(40f,96f,152f,96f);p.style=Paint.Style.FILL;p.textSize=47f;p.typeface=Typeface.DEFAULT_BOLD;c.drawText("a",79f,113f,p)
+                    }
+                    else -> { // location pin
+                        p.style=Paint.Style.FILL;val q=Path().apply{moveTo(96f,160f);cubicTo(78f,132f,48f,99f,48f,76f);cubicTo(48f,12f,144f,12f,144f,76f);cubicTo(144f,100f,114f,133f,96f,160f)};c.drawPath(q,p);p.color=colors[1];circle(96f,75f,30f);p.color=Color.WHITE;p.textSize=43f;p.typeface=Typeface.DEFAULT_BOLD;c.drawText("a",79f,91f,p)
                 }
-                c.drawPath(bag,p)
-                p.style = Paint.Style.STROKE; p.strokeWidth=8f; p.color=Color.WHITE
-                arc(66f,35f,126f,100f,180f,180f)
-                p.style=Paint.Style.FILL; p.color=colors[1]
-                p.textSize=64f; p.typeface=Typeface.create("sans-serif",Typeface.BOLD)
-                c.drawText("a",72f,132f,p)
-                p.style=Paint.Style.STROKE; p.strokeWidth=7f; p.color=0xFFFFA41C.toInt()
-                val smile=Path().apply { moveTo(55f,158f); quadTo(100f,180f,146f,154f); lineTo(135f,151f); moveTo(146f,154f); lineTo(143f,166f) }
-                c.drawPath(smile,p)
             }
             listOf("camera","cam").any{n.contains(it)} -> { circle(96f,96f,49f,false);circle(96f,96f,22f);rounded(48f,53f,144f,139f,18f);rounded(67f,42f,91f,56f,5f,true) }
             listOf("photo","gallery","image","google photos").any{n.contains(it)} -> { circle(96f,96f,39f,false);line(96f,57f,96f,135f);line(57f,96f,135f,96f);circle(96f,96f,12f) }
