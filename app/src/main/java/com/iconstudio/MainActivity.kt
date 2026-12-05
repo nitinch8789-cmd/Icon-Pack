@@ -363,24 +363,89 @@ class MainActivity : Activity() {
     )
 
     private fun showIconGallery(app: AppItem) {
-        val files = papirusDir.listFiles()?.filter { it.isFile && it.name.endsWith(".png", true) }?.sortedBy { it.name.lowercase() }.orEmpty()
-        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(14), dp(16), dp(14)); setBackgroundColor(bg) }
-        content.addView(text("Imported icon packs", 20f, Color.WHITE, true))
-        content.addView(text(app.label + " • Choose an imported icon", 12f, muted).apply { setPadding(0, dp(5), 0, dp(12)) })
-        if (files.isEmpty()) {
-            content.addView(text("No icon pack imported yet. Use IMPORT ICON PACK (ZIP) on the main screen.", 13f, muted).apply { setPadding(dp(8), dp(24), dp(8), dp(24)) })
-        } else {
-            val grid = GridLayout(this).apply { columnCount = 3 }
-            files.take(120).forEach { file ->
-                val tile = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(6), dp(8), dp(6), dp(8)); background = rounded(panel, 15); setOnClickListener { createPapirusShortcut(app, file) } }
-                tile.addView(ImageView(this).apply { val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 }; setImageBitmap(android.graphics.BitmapFactory.decodeFile(file.absolutePath, opts)); scaleType = ImageView.ScaleType.FIT_CENTER }, LinearLayout.LayoutParams(dp(58), dp(58)))
-                tile.addView(text(file.name.removeSuffix(".png").take(13), 9f, Color.WHITE, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(5), 0, 0); maxLines = 1 })
-                grid.addView(tile, GridLayout.LayoutParams().apply { width = 0; height = -2; columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f); setMargins(dp(3), dp(3), dp(3), dp(3)) })
-            }
-            content.addView(grid)
-            if (files.size > 120) content.addView(text("Showing first 120 icons.", 10f, muted))
+        val files = papirusDir.listFiles()
+            ?.filter { it.isFile && it.name.endsWith(".png", true) }
+            ?.sortedBy { it.name.substringBeforeLast('.').lowercase(java.util.Locale.ROOT) }
+            .orEmpty()
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            setBackgroundColor(bg)
         }
-        android.app.AlertDialog.Builder(this).setView(ScrollView(this).apply { addView(content) }).setNegativeButton("Close", null).show()
+        content.addView(text("ICON LIBRARY", 20f, Color.WHITE, true))
+        content.addView(text("${files.size} icons • A–Z • ${app.label}", 12f, muted).apply {
+            setPadding(0, dp(5), 0, dp(10))
+        })
+        if (files.isEmpty()) {
+            content.addView(text("No icons imported. Tap IMPORT ICON PACK (ZIP) on the main screen first.", 13f, muted)
+                .apply { setPadding(dp(8), dp(24), dp(8), dp(24)) })
+        } else {
+            val filter = EditText(this).apply {
+                hint = "Search icons A–Z"
+                setHintTextColor(0xFF8994AD.toInt())
+                setTextColor(Color.WHITE)
+                textSize = 14f
+                setSingleLine(true)
+                setPadding(dp(14), dp(8), dp(14), dp(8))
+                background = rounded(panel, 12)
+            }
+            content.addView(filter, LinearLayout.LayoutParams(-1, dp(46)).apply { bottomMargin = dp(10) })
+            val grid = GridView(this).apply {
+                numColumns = 3
+                horizontalSpacing = dp(6)
+                verticalSpacing = dp(6)
+                stretchMode = GridView.STRETCH_COLUMN_WIDTH
+                columnWidth = dp(88)
+                setPadding(0, 0, 0, dp(8))
+            }
+            val adapter = object : android.widget.BaseAdapter() {
+                var visible = files
+                override fun getCount() = visible.size
+                override fun getItem(position: Int) = visible[position]
+                override fun getItemId(position: Int) = position.toLong()
+                override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
+                    val file = getItem(position)
+                    val tile = (convertView as? LinearLayout) ?: LinearLayout(this@MainActivity).apply {
+                        orientation = LinearLayout.VERTICAL
+                        gravity = Gravity.CENTER
+                        setPadding(dp(5), dp(7), dp(5), dp(7))
+                        background = rounded(panel, 13)
+                        addView(ImageView(this@MainActivity).apply {
+                            scaleType = ImageView.ScaleType.FIT_CENTER
+                        }, LinearLayout.LayoutParams(dp(58), dp(58)))
+                        addView(text("", 9f, Color.WHITE, true).apply {
+                            gravity = Gravity.CENTER
+                            setPadding(0, dp(5), 0, 0)
+                            maxLines = 2
+                        })
+                    }
+                    val image = tile.getChildAt(0) as ImageView
+                    val name = tile.getChildAt(1) as TextView
+                    val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 }
+                    image.setImageBitmap(android.graphics.BitmapFactory.decodeFile(file.absolutePath, opts))
+                    name.text = file.name.substringBeforeLast('.')
+                    tile.setOnClickListener { createPapirusShortcut(app, file) }
+                    return tile
+                }
+            }
+            grid.adapter = adapter
+            filter.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    val q = s?.toString()?.trim()?.lowercase(java.util.Locale.ROOT).orEmpty()
+                    adapter.visible = if (q.isEmpty()) files else files.filter {
+                        it.name.substringBeforeLast('.').lowercase(java.util.Locale.ROOT).contains(q)
+                    }
+                    adapter.notifyDataSetChanged()
+                }
+                override fun afterTextChanged(s: Editable?) {}
+            })
+            content.addView(grid, LinearLayout.LayoutParams(-1, dp(520)))
+        }
+        android.app.AlertDialog.Builder(this)
+            .setView(ScrollView(this).apply { addView(content) })
+            .setNegativeButton("Close", null)
+            .show()
     }
 
     private fun createShortcut(app: AppItem, style: IconStyle) {
